@@ -1,39 +1,17 @@
 // Lõi luật Car Match. Hàm thuần: nhận state, trả state mới. Dùng chung cho game, test và solver.
 //
 // Luật:
-// - Xe đứng yên trên lưới, mỗi xe có hướng. Chạm xe: nếu từ đầu xe tới mép bãi không còn xe nào
-//   chắn thì xe chạy ra và vào hàng chờ; nếu bị chắn thì không có gì xảy ra (xe rung).
-// - Trong hàng chờ, đủ 3 xe cùng màu thì cả 3 biến mất.
-// - Thắng: bãi trống và hàng chờ trống.
-// - Thua: hàng chờ đầy mà không gom được, hoặc còn xe nhưng không xe nào chạy ra được (kẹt).
+// - Mỗi xe chiếm 1 ô. Bãi có tường. Lối ra là cạnh dưới của bãi.
+// - Chạm xe: nếu có đường qua các ô trống (đi 4 hướng) tới hàng cuối thì xe chạy ra và vào bãi chờ;
+//   nếu không thì xe chỉ rung.
+// - Trong bãi chờ, đủ 3 xe cùng màu thì cả 3 biến mất.
+// - Thắng: bãi trống và bãi chờ trống.
+// - Thua: bãi chờ đầy mà không gom được, hoặc còn xe nhưng không xe nào ra được (kẹt).
+// - Xe giấu màu (hộp "?") lộ màu khi có đường ra; luật chạy ra giống xe thường.
 
-import { COLORS, DIRS, type Car, type CarSpec, type Dir, type Level, type LevelData, type State, type TapResult } from './types.ts';
+import { COLOR_KEYS, type Car, type Cell, type Level, type LevelData, type State, type TapResult, type Tile } from './types.ts';
 
-const VALID_DIRS: Dir[] = ['up', 'down', 'left', 'right'];
-
-export function cellsOf(car: Pick<Car, 'x' | 'y' | 'len' | 'dir'>): [number, number][] {
-  const vertical = car.dir === 'up' || car.dir === 'down';
-  const cells: [number, number][] = [];
-  for (let i = 0; i < car.len; i++) cells.push(vertical ? [car.x, car.y + i] : [car.x + i, car.y]);
-  return cells;
-}
-
-/** Các ô từ đầu xe tới mép lưới, gần trước xa sau. */
-export function exitPath(car: Car, w: number, h: number): [number, number][] {
-  const { dx, dy } = DIRS[car.dir];
-  const cells = cellsOf(car);
-  // Ô đầu xe: ô đầu tiên với up/left, ô cuối với down/right.
-  let [cx, cy] = car.dir === 'up' || car.dir === 'left' ? cells[0] : cells[cells.length - 1];
-  const path: [number, number][] = [];
-  cx += dx;
-  cy += dy;
-  while (cx >= 0 && cy >= 0 && cx < w && cy < h) {
-    path.push([cx, cy]);
-    cx += dx;
-    cy += dy;
-  }
-  return path;
-}
+const STEPS: Cell[] = [[0, 1], [-1, 0], [1, 0], [0, -1]];
 
 /** Kiểm tra dữ liệu màn, trả danh sách lỗi dễ đọc (rỗng = hợp lệ). */
 export function validateLevel(data: unknown): string[] {
@@ -41,103 +19,169 @@ export function validateLevel(data: unknown): string[] {
   const d = data as Partial<LevelData>;
   if (!d || typeof d !== 'object') return ['File màn không phải một object JSON'];
   if (typeof d.name !== 'string' || !d.name) errors.push('Thiếu "name"');
-  const w = d.grid?.w, h = d.grid?.h;
-  if (!Number.isInteger(w) || !Number.isInteger(h) || w! < 2 || h! < 2 || w! > 12 || h! > 12)
-    errors.push('"grid" phải là { "w": 2–12, "h": 2–12 }');
   if (!Number.isInteger(d.slots) || d.slots! < 3 || d.slots! > 10) errors.push('"slots" phải là số nguyên 3–10');
-  if (!Array.isArray(d.cars) || d.cars.length === 0) {
-    errors.push('"cars" phải là mảng có ít nhất 1 xe');
+  if (!Array.isArray(d.map) || d.map.length < 1 || d.map.some((r) => typeof r !== 'string')) {
+    errors.push('"map" phải là mảng các chuỗi, mỗi chuỗi là một hàng');
     return errors;
   }
+  const w = d.map[0].length, h = d.map.length;
+  if (w < 1 || w > 12 || h > 14) errors.push(`Bản đồ ${w}×${h} vượt giới hạn 12 cột × 14 hàng`);
+  d.map.forEach((row, y) => { if (row.length !== w) errors.push(`Hàng ${y} dài ${row.length} ký tự, phải bằng hàng đầu (${w})`); });
   if (errors.length) return errors;
 
-  const owner = new Map<string, number>();
-  const colorCount = new Map<string, number>();
-  d.cars.forEach((c: CarSpec, i) => {
-    const tag = `Xe #${i} (${c?.color ?? '?'} tại ${c?.x},${c?.y})`;
-    const len = c.len ?? 2;
-    const before = errors.length;
-    if (!Number.isInteger(c.x) || !Number.isInteger(c.y)) errors.push(`${tag}: thiếu x/y nguyên`);
-    if (!VALID_DIRS.includes(c.dir)) errors.push(`${tag}: "dir" phải là up/down/left/right`);
-    if (!Number.isInteger(len) || len < 1 || len > 3) errors.push(`${tag}: "len" phải là 1–3`);
-    if (!(c.color in COLORS)) errors.push(`${tag}: màu "${c.color}" không có trong bảng (${Object.keys(COLORS).join(', ')})`);
-    if (errors.length > before) return;
-    for (const [x, y] of cellsOf({ x: c.x, y: c.y, len, dir: c.dir })) {
-      if (x < 0 || y < 0 || x >= w! || y >= h!) errors.push(`${tag}: ô ${x},${y} nằm ngoài lưới`);
-      const key = `${x},${y}`;
-      if (owner.has(key)) errors.push(`${tag}: chồng lên xe #${owner.get(key)} ở ô ${key}`);
-      owner.set(key, i);
+  const counts = new Map<string, number>();
+  let cars = 0;
+  d.map.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '#' || ch === '.' || ch === ' ') return;
+    const color = COLOR_KEYS[ch.toUpperCase()];
+    if (!color) { errors.push(`Ký tự "${ch}" ở cột ${x}, hàng ${y} không hợp lệ (dùng # . khoảng trắng hoặc ${Object.keys(COLOR_KEYS).join('')})`); return; }
+    counts.set(color, (counts.get(color) ?? 0) + 1);
+    cars++;
+  }));
+  if (cars === 0) errors.push('Màn không có xe nào');
+  if (cars > 30) errors.push(`Màn có ${cars} xe, tối đa 30`);
+  for (const [color, n] of counts) if (n % 3 !== 0) errors.push(`Màu ${color} có ${n} xe, phải là bội số của 3`);
+  if (![...d.map[h - 1]].some((ch) => ch !== '#' && ch !== ' ')) errors.push('Hàng cuối phải có ít nhất một ô đi được (lối ra ở cạnh dưới)');
+  if (errors.length) return errors;
+
+  // Mỗi xe phải nối được tới lối ra khi bãi trống, nếu không xe đó bị nhốt vĩnh viễn.
+  const walk = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && d.map![y][x] !== '#' && d.map![y][x] !== ' ';
+  const seen = new Set<string>();
+  const stack: Cell[] = [];
+  for (let x = 0; x < w; x++) if (walk(x, h - 1)) { seen.add(`${x},${h - 1}`); stack.push([x, h - 1]); }
+  while (stack.length) {
+    const [x, y] = stack.pop()!;
+    for (const [dx, dy] of STEPS) {
+      const k = `${x + dx},${y + dy}`;
+      if (walk(x + dx, y + dy) && !seen.has(k)) { seen.add(k); stack.push([x + dx, y + dy]); }
     }
-    colorCount.set(c.color, (colorCount.get(c.color) ?? 0) + 1);
-  });
-  for (const [color, n] of colorCount)
-    if (n % 3 !== 0) errors.push(`Màu ${color} có ${n} xe, phải là bội số của 3`);
+  }
+  d.map.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (COLOR_KEYS[ch.toUpperCase()] && !seen.has(`${x},${y}`)) errors.push(`Xe ở cột ${x}, hàng ${y} bị tường nhốt, không bao giờ ra được`);
+  }));
   return errors;
 }
 
 export function loadLevel(data: LevelData): Level {
   const errors = validateLevel(data);
   if (errors.length) throw new Error(`Màn "${data?.name ?? '?'}" không hợp lệ:\n- ${errors.join('\n- ')}`);
-  const cars: Car[] = data.cars.map((c, id) => ({ id, x: c.x, y: c.y, len: c.len ?? 2, dir: c.dir, color: c.color }));
-  return { name: data.name, hint: data.hint ?? '', w: data.grid.w, h: data.grid.h, slots: data.slots, cars };
-}
-
-export interface Board {
-  level: Level;
-  /** blockers[id] = id các xe nằm trên đường thoát của xe id, gần trước xa sau. */
-  blockers: number[][];
-}
-
-const boardCache = new WeakMap<Level, Board>();
-
-/** Xe không bao giờ đổi chỗ (chỉ biến mất), nên tính trước ai chắn ai một lần cho mỗi màn. */
-export function boardOf(level: Level): Board {
-  let b = boardCache.get(level);
-  if (b) return b;
-  const owner = new Map<string, number>();
-  for (const car of level.cars) for (const [x, y] of cellsOf(car)) owner.set(`${x},${y}`, car.id);
-  const blockers = level.cars.map((car) => {
-    const ids: number[] = [];
-    for (const [x, y] of exitPath(car, level.w, level.h)) {
-      const o = owner.get(`${x},${y}`);
-      if (o !== undefined && !ids.includes(o)) ids.push(o);
-    }
-    return ids;
-  });
-  b = { level, blockers };
-  boardCache.set(level, b);
-  return b;
+  const h = data.map.length, w = data.map[0].length;
+  const tiles: Tile[] = [];
+  const cars: Car[] = [];
+  data.map.forEach((row, y) => [...row].forEach((ch, x) => {
+    tiles.push(ch === '#' ? 'wall' : ch === ' ' ? 'void' : 'floor');
+    if (ch !== '#' && ch !== ' ' && ch !== '.')
+      cars.push({ id: cars.length, x, y, color: COLOR_KEYS[ch.toUpperCase()], hidden: ch !== ch.toUpperCase() });
+  }));
+  return { name: data.name, hint: data.hint ?? '', w, h, slots: data.slots, tiles, cars };
 }
 
 export function newGame(level: Level): State {
   return { level, removed: level.cars.map(() => false), bar: [], moves: 0, status: 'playing' };
 }
 
-/** Xe chắn gần nhất của xe id, hoặc -1 nếu đường thoát trống. */
-export function firstBlocker(state: State, id: number): number {
-  for (const b of boardOf(state.level).blockers[id]) if (!state.removed[b]) return b;
-  return -1;
+/** Bảng ô -> id xe còn trong bãi (-1 nếu trống). */
+function occupancy(state: State): Int16Array {
+  const { w, h, cars } = state.level;
+  const occ = new Int16Array(w * h).fill(-1);
+  for (const c of cars) if (!state.removed[c.id]) occ[c.y * w + c.x] = c.id;
+  return occ;
 }
 
-export function canExit(state: State, id: number): boolean {
-  return !state.removed[id] && firstBlocker(state, id) === -1;
+/**
+ * Đánh dấu các ô trống nối được với lối ra (loang từ hàng cuối).
+ * Xe ra được khi nằm ở hàng cuối hoặc kề một ô đã đánh dấu.
+ */
+function exitReach(state: State, occ = occupancy(state)): Uint8Array {
+  const { w, h, tiles } = state.level;
+  const seen = new Uint8Array(w * h);
+  const queue: number[] = [];
+  for (let x = 0; x < w; x++) {
+    const i = (h - 1) * w + x;
+    if (tiles[i] === 'floor' && occ[i] === -1) { seen[i] = 1; queue.push(i); }
+  }
+  while (queue.length) {
+    const i = queue.pop()!;
+    const x = i % w, y = (i - x) / w;
+    for (const [dx, dy] of STEPS) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const j = ny * w + nx;
+      if (!seen[j] && tiles[j] === 'floor' && occ[j] === -1) { seen[j] = 1; queue.push(j); }
+    }
+  }
+  return seen;
+}
+
+function touchesExit(level: Level, car: Car, reach: Uint8Array): boolean {
+  const { w, h } = level;
+  if (car.y === h - 1) return true;
+  for (const [dx, dy] of STEPS) {
+    const nx = car.x + dx, ny = car.y + dy;
+    if (nx >= 0 && ny >= 0 && nx < w && ny < h && reach[ny * w + nx]) return true;
+  }
+  return false;
 }
 
 export function movableCars(state: State): number[] {
-  return state.level.cars.filter((c) => canExit(state, c.id)).map((c) => c.id);
+  const reach = exitReach(state);
+  return state.level.cars.filter((c) => !state.removed[c.id] && touchesExit(state.level, c, reach)).map((c) => c.id);
+}
+
+export function canExit(state: State, id: number): boolean {
+  return !state.removed[id] && touchesExit(state.level, state.level.cars[id], exitReach(state));
+}
+
+/** Xe giấu màu đã lộ chưa: lộ khi đã có đường ra (hoặc đã rời bãi). */
+export function isRevealed(state: State, id: number, reach?: Uint8Array): boolean {
+  const car = state.level.cars[id];
+  if (!car.hidden || state.removed[id]) return true;
+  return touchesExit(state.level, car, reach ?? exitReach(state));
+}
+
+export function revealedSet(state: State): boolean[] {
+  const reach = exitReach(state);
+  return state.level.cars.map((c) => isRevealed(state, c.id, reach));
+}
+
+/** Đường ngắn nhất từ ô của xe tới hàng cuối qua ô trống, hoặc null nếu không có. */
+export function findPath(state: State, id: number): Cell[] | null {
+  const { w, h, tiles } = state.level;
+  const car = state.level.cars[id];
+  const occ = occupancy(state);
+  const start = car.y * w + car.x;
+  const prev = new Int32Array(w * h).fill(-2);
+  prev[start] = -1;
+  const queue = [start];
+  for (let qi = 0; qi < queue.length; qi++) {
+    const i = queue[qi];
+    const x = i % w, y = (i - x) / w;
+    if (y === h - 1) {
+      const path: Cell[] = [];
+      for (let k = i; k !== -1; k = prev[k]) path.push([k % w, Math.floor(k / w)]);
+      return path.reverse();
+    }
+    for (const [dx, dy] of STEPS) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const j = ny * w + nx;
+      if (prev[j] === -2 && tiles[j] === 'floor' && occ[j] === -1) { prev[j] = i; queue.push(j); }
+    }
+  }
+  return null;
 }
 
 export function applyTap(state: State, id: number): TapResult {
   if (state.status !== 'playing' || id < 0 || id >= state.level.cars.length || state.removed[id]) return { kind: 'ignored' };
-  const blocker = firstBlocker(state, id);
-  if (blocker !== -1) return { kind: 'blocked', carId: id, blockerId: blocker };
+  const path = findPath(state, id);
+  if (!path) return { kind: 'blocked', carId: id };
 
   const { cars, slots } = state.level;
   const color = cars[id].color;
   const removed = state.removed.slice();
   removed[id] = true;
 
-  // Xe mới đứng cạnh xe cùng màu cuối cùng trong hàng chờ, giống cách xếp của thể loại tile-match.
+  // Xe mới đứng cạnh xe cùng màu cuối cùng trong bãi chờ.
   const barBefore = state.bar.slice();
   let slotIndex = barBefore.length;
   for (let i = barBefore.length - 1; i >= 0; i--)
@@ -150,7 +194,7 @@ export function applyTap(state: State, id: number): TapResult {
 
   const next: State = { level: state.level, removed, bar, moves: state.moves + 1, status: 'playing' };
   next.status = statusOf(next, slots);
-  return { kind: 'moved', carId: id, slotIndex, barBefore, matched, state: next };
+  return { kind: 'moved', carId: id, path, slotIndex, barBefore, matched, state: next };
 }
 
 function statusOf(s: State, slots: number): State['status'] {

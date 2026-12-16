@@ -37,6 +37,8 @@ export const sfx = {
   click: () => tone(660, 0, 0.06, 'triangle', 0.12),
   go: () => tone(320, 0, 0.18, 'triangle', 0.14, 760),
   honk: () => { tone(300, 0, 0.09, 'square', 0.07); tone(300, 0.12, 0.09, 'square', 0.07); },
+  land: () => tone(520, 0, 0.07, 'sine', 0.1, 420),
+  reveal: () => { tone(240, 0, 0.08, 'square', 0.05); tone(700, 0.05, 0.12, 'triangle', 0.12, 1100); },
   match: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.07, 0.16, 'triangle', 0.16)),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.2, 'triangle', 0.16)),
   lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * 0.16, 0.24, 'sine', 0.16)),

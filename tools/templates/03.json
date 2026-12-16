@@ -1,0 +1,2 @@
+{ "name": "Bãi chờ chật", "hint": "Bãi chờ chỉ có 6 ô. Rút bừa nhiều màu là đầy và thua.",
+  "map": ["#CCCCC#", "#C#C#C#", "#C.C.C#", "##...##", "...C..."] }

@@ -1,17 +1,12 @@
 {
-  "name": "Bị chặn",
-  "hint": "Xe chỉ chạy thẳng theo hướng mũi tên. Gỡ xe đang chắn đường trước.",
-  "grid": { "w": 5, "h": 5 },
+  "name": "Tường chắn",
+  "hint": "Xe tự tìm đường vòng qua tường. Xe nào bị chắn kín thì chỉ rung thôi.",
   "slots": 7,
-  "cars": [
-    {"x": 1, "y": 0, "len": 2, "dir": "up", "color": "red"},
-    {"x": 3, "y": 1, "len": 2, "dir": "left", "color": "green"},
-    {"x": 1, "y": 4, "len": 2, "dir": "left", "color": "green"},
-    {"x": 2, "y": 0, "len": 2, "dir": "down", "color": "green"},
-    {"x": 0, "y": 1, "len": 3, "dir": "down", "color": "red"},
-    {"x": 1, "y": 3, "len": 2, "dir": "left", "color": "blue"},
-    {"x": 3, "y": 2, "len": 3, "dir": "down", "color": "blue"},
-    {"x": 4, "y": 2, "len": 2, "dir": "down", "color": "red"},
-    {"x": 1, "y": 2, "len": 2, "dir": "right", "color": "blue"}
+  "map": [
+    "#GR#GR#",
+    "#B#.#G#",
+    "#B...R#",
+    "##.B.##",
+    "......."
   ]
 }

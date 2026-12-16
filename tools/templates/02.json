@@ -1,0 +1,2 @@
+{ "name": "Tường chắn", "hint": "Xe tự tìm đường vòng qua tường. Xe nào bị chắn kín thì chỉ rung thôi.",
+  "map": ["#CC#CC#", "#C#.#C#", "#C...C#", "##.C.##", "......."] }

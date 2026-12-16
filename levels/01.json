@@ -1,14 +1,10 @@
 {
   "name": "Làm quen",
-  "hint": "Chạm vào xe để cho xe chạy ra. Đủ 3 xe cùng màu trong hàng chờ thì biến mất.",
-  "grid": { "w": 4, "h": 4 },
+  "hint": "Chạm xe ở đầu làn để xe chạy ra. Đủ 3 xe cùng màu trong bãi chờ thì biến mất.",
   "slots": 7,
-  "cars": [
-    { "x": 0, "y": 0, "dir": "up", "color": "red" },
-    { "x": 1, "y": 0, "dir": "up", "color": "blue" },
-    { "x": 2, "y": 0, "dir": "up", "color": "red" },
-    { "x": 3, "y": 0, "dir": "up", "color": "blue" },
-    { "x": 0, "y": 2, "dir": "down", "color": "red" },
-    { "x": 3, "y": 2, "dir": "down", "color": "blue" }
+  "map": [
+    "#B#R#B#",
+    "#R#R#B#",
+    "......."
   ]
 }
