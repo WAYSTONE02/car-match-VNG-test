@@ -1,10 +1,10 @@
 # Car Match – Builder (LA-317029)
 
-Dựng lại cơ chế chính của *Car Match – Traffic Puzzle* bằng TypeScript + Canvas 2D, 5 màn khó dần, có solver kiểm tra màn.
+Dựng lại cơ chế chính của *Car Match – Traffic Puzzle* bằng TypeScript + Canvas 2D, phong cách hoạt hình cho trẻ em, 5 màn khó dần, có solver kiểm tra màn.
 
 **Chơi:** `<link GitHub Pages>` · **Mã nguồn:** `<link repo>` · **Nhật ký AI:** [AI_LOG.md](AI_LOG.md)
 
-Luật: chạm xe, xe chạy thẳng theo mũi tên nếu không có xe chắn rồi vào hàng chờ; đủ 3 xe cùng màu thì biến mất. Thắng khi dọn sạch bãi. Thua khi hàng chờ đầy hoặc không xe nào chạy ra được. Có Chơi lại, Hoàn tác, chuyển màn (phím R, Z, ←/→).
+Luật: chạm xe, xe chạy thẳng theo mũi tên nếu không có xe chắn rồi vào hàng chờ; đủ 3 xe cùng màu thì biến mất. Thắng khi dọn sạch bãi. Thua khi hàng chờ đầy hoặc không xe nào chạy ra được. Có menu chính, chọn màn (kèm sao), cách chơi, cài đặt (âm thanh, rung, xóa tiến độ), tạm dừng, Chơi lại, Hoàn tác (phím Z, R, Esc, ←/→). Thắng không hoàn tác được 3 sao, hoàn tác 1–2 lần được 2 sao.
 
 ## 1. Chọn game nào, vì sao?
 
@@ -17,11 +17,12 @@ Làm được:
 - 5 màn trong `levels/*.json`; game tự nạp mọi file trong thư mục, thêm `06.json` là có màn 6, không sửa code. File sai được báo lỗi rõ ràng (xe chồng nhau, ra ngoài lưới, màu không chia hết cho 3).
 - Solver (`npm run solve`): giải được không, một lời giải, số trạng thái, tỉ lệ thắng khi chơi bừa. Test tự chạy solver trên mọi màn.
 - Trình sinh màn (`npm run generate`) lọc màn giải được theo khoảng độ khó.
-- Chơi được trên điện thoại và máy tính; xe bị chắn thì rung và xe chắn nhấp nháy.
+- Chơi được trên điện thoại và máy tính; xe bị chắn thì rung, bấm còi, xe chắn nhấp nháy; gom 3 bắn sao, thắng có pháo giấy; âm thanh tự tổng hợp bằng Web Audio.
+- Mọi màn đều mở sẵn để người chấm vào thẳng màn 5; tiến độ và sao lưu trong trình duyệt.
 
 Chưa làm / khác game gốc:
 - Xe chỉ chạy thẳng ra mép bãi, không đi vòng theo đường như bản gốc.
-- Xe bay thẳng vào hàng chờ, chưa có hoạt ảnh chạy trên đường; chưa có âm thanh.
+- Xe bay theo đường cong vào bãi chờ, chưa có hoạt ảnh chạy trên đường; âm thanh chỉ là tiếng bíp tổng hợp.
 - Chưa có xe đặc biệt, chướng ngại, giới hạn thời gian.
 - Màn 2–5 do trình sinh màn tạo rồi chọn theo số liệu, chưa được người chơi thật thử nhiều.
 
@@ -43,4 +44,4 @@ Mọi lời giải dài đúng bằng số xe (mỗi chạm đưa một xe ra), 
 
 ---
 
-Chạy: `npm install` → `npm run dev`. Kiểm tra: `npm test`, `npm run solve`. Build: `npm run build` (ra `dist/`). Không dùng asset bên ngoài; mọi hình vẽ bằng Canvas.
+Chạy: `npm install` → `npm run dev`. Kiểm tra: `npm test`, `npm run solve`. Build: `npm run build` (ra `dist/`). Hình vẽ bằng Canvas, không dùng ảnh. Font: [Baloo 2](https://github.com/EkType/Baloo2) (SIL Open Font License 1.1), cài qua gói npm `@fontsource/baloo-2`.

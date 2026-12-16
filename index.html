@@ -3,40 +3,115 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <meta name="theme-color" content="#1b1e24" />
+    <meta name="theme-color" content="#8fd8ff" />
     <title>Car Match – Builder</title>
-    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header class="top">
-      <div class="row">
-        <button id="prev" class="icon" aria-label="Màn trước">‹</button>
+    <div class="sky" aria-hidden="true">
+      <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+      <i class="hill h1"></i><i class="hill h2"></i>
+    </div>
+
+    <!-- Menu chính -->
+    <section id="scr-menu" class="screen">
+      <div class="logo">
+        <canvas id="logo-cars" width="300" height="90" aria-hidden="true"></canvas>
+        <h1><span class="l1">Car</span> <span class="l2">Match</span></h1>
+        <p class="tag">Dọn sạch bãi xe!</p>
+      </div>
+      <nav class="menu">
+        <button class="btn big green" data-act="play"><span id="play-label">Chơi</span></button>
+        <button class="btn blue" data-act="levels">Chọn màn</button>
+        <button class="btn yellow" data-act="help">Cách chơi</button>
+        <button class="btn purple" data-act="settings">Cài đặt</button>
+      </nav>
+    </section>
+
+    <!-- Chọn màn -->
+    <section id="scr-levels" class="screen" hidden>
+      <header class="bar">
+        <button class="btn icon" data-act="menu" aria-label="Về menu chính">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <h2>Chọn màn</h2>
+        <span class="spacer"></span>
+      </header>
+      <div id="level-grid" class="level-grid"></div>
+      <p id="star-total" class="star-total"></p>
+    </section>
+
+    <!-- Trong game -->
+    <section id="scr-game" class="screen" hidden>
+      <header class="bar">
+        <button class="btn icon" data-act="pause" aria-label="Tạm dừng">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
+        </button>
         <div class="title">
-          <div id="level-name">…</div>
+          <div id="level-name"></div>
           <div id="level-meta" class="meta"></div>
         </div>
-        <button id="next" class="icon" aria-label="Màn sau">›</button>
-      </div>
+        <button class="btn icon" data-act="undo" id="btn-undo" aria-label="Hoàn tác">
+          <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+        </button>
+        <button class="btn icon" data-act="restart" aria-label="Chơi lại">
+          <svg viewBox="0 0 24 24"><path d="M20 4v5h-5" /><path d="M19.5 9A8 8 0 1 0 20 15" /></svg>
+        </button>
+      </header>
       <p id="hint" class="hint"></p>
-    </header>
+      <main id="stage"><canvas id="game"></canvas></main>
+    </section>
 
-    <main id="stage">
-      <canvas id="game"></canvas>
-    </main>
-
-    <footer class="bottom">
-      <button id="undo">Hoàn tác</button>
-      <button id="restart" class="primary">Chơi lại</button>
-    </footer>
-
-    <div id="overlay" class="overlay" hidden>
+    <!-- Hộp thoại -->
+    <div id="mdl-pause" class="modal" hidden>
       <div class="card">
-        <h2 id="ov-title"></h2>
-        <p id="ov-text"></p>
-        <div class="actions">
-          <button id="ov-undo">Hoàn tác</button>
-          <button id="ov-restart">Chơi lại</button>
-          <button id="ov-next" class="primary">Màn tiếp</button>
+        <h2>Tạm dừng</h2>
+        <div class="stack">
+          <button class="btn green" data-act="resume">Chơi tiếp</button>
+          <button class="btn blue" data-act="restart">Chơi lại màn này</button>
+          <button class="btn yellow" data-act="levels">Chọn màn</button>
+          <button class="btn" data-act="help">Cách chơi</button>
+          <button class="btn" data-act="toggle-sound" id="pause-sound">Âm thanh: Bật</button>
+          <button class="btn" data-act="menu">Về menu chính</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mdl-help" class="modal" hidden>
+      <div class="card wide">
+        <h2>Cách chơi</h2>
+        <ol class="steps">
+          <li><b>Chạm vào xe.</b> Xe chạy thẳng theo mũi tên trên nóc, nếu không có xe nào chắn đường.</li>
+          <li><b>Xe vào bãi chờ.</b> Đủ 3 xe cùng màu thì cả 3 biến mất.</li>
+          <li><b>Đừng để bãi chờ đầy!</b> Đầy là thua. Dọn sạch bãi xe là thắng.</li>
+          <li><b>Sao:</b> thắng không hoàn tác được 3 sao, hoàn tác 1–2 lần được 2 sao, nhiều hơn được 1 sao.</li>
+        </ol>
+        <p class="keys">Phím tắt: Z hoàn tác · R chơi lại · Esc tạm dừng · ←/→ đổi màn</p>
+        <button class="btn green" data-act="close">Hiểu rồi!</button>
+      </div>
+    </div>
+
+    <div id="mdl-settings" class="modal" hidden>
+      <div class="card">
+        <h2>Cài đặt</h2>
+        <div class="stack">
+          <label class="toggle"><span>Âm thanh</span><input type="checkbox" id="set-sound" /><i></i></label>
+          <label class="toggle"><span>Rung (điện thoại)</span><input type="checkbox" id="set-vibrate" /><i></i></label>
+          <button class="btn red" data-act="reset" id="btn-reset">Xóa tiến độ</button>
+          <button class="btn green" data-act="close">Xong</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mdl-result" class="modal" hidden>
+      <div class="card">
+        <div id="res-stars" class="stars"><i></i><i></i><i></i></div>
+        <h2 id="res-title"></h2>
+        <p id="res-text"></p>
+        <div class="stack">
+          <button class="btn green" data-act="next" id="res-next">Màn tiếp</button>
+          <button class="btn green" data-act="undo" id="res-undo">Hoàn tác</button>
+          <button class="btn blue" data-act="restart">Chơi lại</button>
+          <button class="btn" data-act="menu">Về menu</button>
         </div>
       </div>
     </div>
