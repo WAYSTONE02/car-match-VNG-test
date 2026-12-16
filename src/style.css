@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: #1b1e24;
+  color: #eef0f3;
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.top { padding: 12px 16px 0; max-width: 560px; width: 100%; margin: 0 auto; }
+.row { display: flex; align-items: center; gap: 12px; }
+.title { flex: 1; text-align: center; }
+#level-name { font-size: 18px; font-weight: 650; }
+.meta { color: #9aa1ad; font-size: 13px; }
+.hint { min-height: 2.8em; margin: 6px 0 0; color: #c4c9d2; font-size: 13.5px; text-align: center; }
+#stage { flex: 1; min-height: 0; position: relative; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.bottom {
+  display: flex; gap: 12px; justify-content: center;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+}
+button {
+  font: inherit; font-weight: 600; color: #eef0f3; cursor: pointer;
+  background: #2d323b; border: 1px solid #3c4250; border-radius: 10px;
+  padding: 10px 18px; min-width: 112px;
+}
+button:hover:not(:disabled) { background: #363c47; }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: #3e7bfa; border-color: #3e7bfa; }
+button.primary:hover:not(:disabled) { background: #5a8ffb; }
+button.icon { min-width: 0; width: 40px; height: 40px; padding: 0; font-size: 24px; line-height: 1; }
+.overlay {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgba(10, 12, 16, 0.6); animation: fade 0.18s ease-out;
+}
+.overlay[hidden] { display: none; }
+.card {
+  background: #252a32; border: 1px solid #3c4250; border-radius: 16px;
+  padding: 22px 24px; width: min(360px, calc(100% - 32px)); text-align: center;
+  animation: pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.card h2 { margin: 0 0 6px; font-size: 24px; }
+.card p { margin: 0 0 18px; color: #c4c9d2; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.actions button { min-width: 96px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(0.85); opacity: 0; } }

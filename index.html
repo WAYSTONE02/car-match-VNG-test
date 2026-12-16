@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#1b1e24" />
+    <title>Car Match – Builder</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="row">
+        <button id="prev" class="icon" aria-label="Màn trước">‹</button>
+        <div class="title">
+          <div id="level-name">…</div>
+          <div id="level-meta" class="meta"></div>
+        </div>
+        <button id="next" class="icon" aria-label="Màn sau">›</button>
+      </div>
+      <p id="hint" class="hint"></p>
+    </header>
+
+    <main id="stage">
+      <canvas id="game"></canvas>
+    </main>
+
+    <footer class="bottom">
+      <button id="undo">Hoàn tác</button>
+      <button id="restart" class="primary">Chơi lại</button>
+    </footer>
+
+    <div id="overlay" class="overlay" hidden>
+      <div class="card">
+        <h2 id="ov-title"></h2>
+        <p id="ov-text"></p>
+        <div class="actions">
+          <button id="ov-undo">Hoàn tác</button>
+          <button id="ov-restart">Chơi lại</button>
+          <button id="ov-next" class="primary">Màn tiếp</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

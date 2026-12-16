@@ -1,0 +1,20 @@
+{
+  "name": "Hàng chờ chật",
+  "hint": "Hàng chờ chỉ có 6 ô. Rút bừa nhiều màu là đầy và thua.",
+  "grid": { "w": 6, "h": 6 },
+  "slots": 6,
+  "cars": [
+    {"x": 1, "y": 5, "len": 3, "dir": "right", "color": "yellow"},
+    {"x": 2, "y": 4, "len": 2, "dir": "left", "color": "red"},
+    {"x": 4, "y": 0, "len": 2, "dir": "right", "color": "green"},
+    {"x": 2, "y": 3, "len": 3, "dir": "left", "color": "yellow"},
+    {"x": 0, "y": 1, "len": 2, "dir": "up", "color": "green"},
+    {"x": 4, "y": 1, "len": 2, "dir": "right", "color": "green"},
+    {"x": 2, "y": 0, "len": 2, "dir": "down", "color": "yellow"},
+    {"x": 1, "y": 3, "len": 2, "dir": "up", "color": "red"},
+    {"x": 5, "y": 3, "len": 2, "dir": "down", "color": "red"},
+    {"x": 0, "y": 4, "len": 2, "dir": "up", "color": "blue"},
+    {"x": 1, "y": 1, "len": 2, "dir": "up", "color": "blue"},
+    {"x": 4, "y": 5, "len": 2, "dir": "right", "color": "blue"}
+  ]
+}

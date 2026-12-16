@@ -1,0 +1,26 @@
+{
+  "name": "Thử thách",
+  "hint": "Chỉ 5 ô chờ. Lên kế hoạch cả bộ ba trước khi chạm.",
+  "grid": { "w": 7, "h": 8 },
+  "slots": 5,
+  "cars": [
+    {"x": 3, "y": 7, "len": 2, "dir": "left", "color": "yellow"},
+    {"x": 2, "y": 3, "len": 2, "dir": "left", "color": "orange"},
+    {"x": 6, "y": 5, "len": 2, "dir": "down", "color": "orange"},
+    {"x": 4, "y": 4, "len": 2, "dir": "right", "color": "green"},
+    {"x": 1, "y": 4, "len": 2, "dir": "up", "color": "green"},
+    {"x": 5, "y": 0, "len": 2, "dir": "down", "color": "purple"},
+    {"x": 2, "y": 5, "len": 2, "dir": "down", "color": "blue"},
+    {"x": 0, "y": 3, "len": 2, "dir": "up", "color": "green"},
+    {"x": 0, "y": 1, "len": 2, "dir": "up", "color": "blue"},
+    {"x": 1, "y": 0, "len": 3, "dir": "up", "color": "red"},
+    {"x": 4, "y": 6, "len": 2, "dir": "right", "color": "orange"},
+    {"x": 5, "y": 7, "len": 2, "dir": "left", "color": "red"},
+    {"x": 2, "y": 1, "len": 2, "dir": "left", "color": "yellow"},
+    {"x": 4, "y": 2, "len": 2, "dir": "down", "color": "red"},
+    {"x": 0, "y": 6, "len": 2, "dir": "up", "color": "blue"},
+    {"x": 6, "y": 1, "len": 2, "dir": "down", "color": "purple"},
+    {"x": 3, "y": 0, "len": 2, "dir": "right", "color": "purple"},
+    {"x": 1, "y": 6, "len": 2, "dir": "up", "color": "yellow"}
+  ]
+}

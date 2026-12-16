@@ -1,0 +1,23 @@
+{
+  "name": "Cùng màu bị chôn",
+  "hint": "Trước khi rút một màu, xem xe thứ ba của màu đó có lấy ra được không.",
+  "grid": { "w": 6, "h": 7 },
+  "slots": 6,
+  "cars": [
+    {"x": 0, "y": 1, "len": 3, "dir": "up", "color": "red"},
+    {"x": 1, "y": 2, "len": 2, "dir": "down", "color": "red"},
+    {"x": 0, "y": 0, "len": 2, "dir": "right", "color": "red"},
+    {"x": 3, "y": 2, "len": 2, "dir": "up", "color": "yellow"},
+    {"x": 4, "y": 1, "len": 2, "dir": "up", "color": "green"},
+    {"x": 1, "y": 5, "len": 2, "dir": "right", "color": "blue"},
+    {"x": 5, "y": 4, "len": 2, "dir": "down", "color": "purple"},
+    {"x": 3, "y": 4, "len": 2, "dir": "down", "color": "yellow"},
+    {"x": 3, "y": 0, "len": 2, "dir": "up", "color": "green"},
+    {"x": 5, "y": 0, "len": 2, "dir": "up", "color": "blue"},
+    {"x": 5, "y": 2, "len": 2, "dir": "down", "color": "green"},
+    {"x": 2, "y": 6, "len": 2, "dir": "left", "color": "purple"},
+    {"x": 4, "y": 5, "len": 2, "dir": "down", "color": "purple"},
+    {"x": 2, "y": 1, "len": 2, "dir": "down", "color": "blue"},
+    {"x": 0, "y": 4, "len": 2, "dir": "down", "color": "yellow"}
+  ]
+}
