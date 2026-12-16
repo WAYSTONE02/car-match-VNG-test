@@ -51,6 +51,7 @@ let vbar: number[] = [];
 let pendingMatches: number[][] = [];
 let settleT = 0;
 let resultShown = false;
+const POP_MS = 320;
 
 // ---------- Màn hình & hộp thoại ----------
 function show(name: ScreenName) {
@@ -165,6 +166,13 @@ function layout() {
 
 const cellCenter = (x: number, y: number) => ({ x: ox + (x + 0.5) * cell, y: oy + (y + 0.5) * cell });
 const slotCenter = (i: number) => ({ x: barX + i * (slotSize + SLOT_GAP) + slotSize / 2, y: barY + slotSize / 2 });
+/** Chỗ của xe thứ i trong bãi chờ theo hình ảnh. Khi tạm thời nhiều xe hơn số ô (bộ ba chưa nổ xong), xe xích sát lại cho vừa khay. */
+function barPos(i: number) {
+  const n = vbar.length, slots = state!.level.slots;
+  if (n <= slots) return slotCenter(i);
+  const span = (slots - 1) * (slotSize + SLOT_GAP);
+  return { x: barX + slotSize / 2 + (i * span) / (n - 1), y: barY + slotSize / 2 };
+}
 
 /** Dựng lại hình ảnh khớp với state (khi vào màn, hoàn tác, đổi kích thước). */
 function snapVisuals() {
@@ -223,7 +231,7 @@ function update(now: number, dt: number) {
           tx = p.x; ty = p.y;
         } else {
           const slot = Math.max(0, vbar.indexOf(id));
-          const t = slotCenter(slot);
+          const t = barPos(slot);
           if (v.leg === 'road') { tx = t.x; ty = v.y; } else { tx = t.x; ty = t.y; }
         }
         const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
@@ -243,11 +251,11 @@ function update(now: number, dt: number) {
       }
     } else if (v.mode === 'bar') {
       // Xe trong bãi chờ trượt tới ô của mình khi hàng xe thay đổi.
-      const t = slotCenter(vbar.indexOf(id));
+      const t = barPos(vbar.indexOf(id));
       const k = Math.min(1, dt * 16);
       v.x += (t.x - v.x) * k; v.y += (t.y - v.y) * k;
     } else if (v.mode === 'pop') {
-      const t = (now - v.popT) / 420;
+      const t = (now - v.popT) / POP_MS;
       if (t >= 0.45 && !v.burst) {
         v.burst = true;
         burstStars(v.x, v.y - cell * 0.3, cars[id].color, 10);
@@ -263,7 +271,7 @@ function update(now: number, dt: number) {
 
   // Bộ ba nổ khi cả 3 xe đã đậu vào bãi chờ.
   pendingMatches = pendingMatches.filter((ids) => {
-    if (!ids.every((id) => vis[id].mode === 'bar' && now - vis[id].landT > 90)) return true;
+    if (!ids.every((id) => vis[id].mode === 'bar' && now - vis[id].landT > 40)) return true;
     for (const id of ids) { const v = vis[id]; v.mode = 'pop'; v.popT = now; v.popFrom = v.x; v.burst = false; }
     sfx.match();
     buzz(25);
@@ -310,8 +318,8 @@ function render(now: number) {
   ctx.fillStyle = '#fff4cf';
   rrect(ctx, trayX, trayY, trayW, slotSize + 46, 20);
   ctx.fill();
-  // Đếm theo những gì người chơi đang thấy (gồm xe đang chạy tới và bộ ba chưa nổ).
-  const filled = Math.min(vbar.length, slots);
+  // Số ô thật đã dùng theo luật (bộ ba đã gom không tính), cũng là thứ quyết định thua.
+  const filled = s.bar.length;
   ctx.fillStyle = '#9a6b00';
   ctx.font = '800 14px "Baloo 2", system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -320,7 +328,7 @@ function render(now: number) {
   const pulse = 0.5 + 0.5 * Math.sin(now / 150);
   for (let i = 0; i < slots; i++) {
     const c = slotCenter(i);
-    ctx.fillStyle = danger && i >= vbar.length ? `rgba(255,107,107,${0.35 + 0.35 * pulse})` : '#ffe39a';
+    ctx.fillStyle = danger && i >= filled ? `rgba(255,107,107,${0.35 + 0.35 * pulse})` : '#ffe39a';
     rrect(ctx, c.x - slotSize / 2, c.y - slotSize / 2, slotSize, slotSize, 12);
     ctx.fill();
   }
@@ -337,7 +345,7 @@ function render(now: number) {
   for (const id of vbar) {
     const v = vis[id];
     if (v.mode !== 'pop') continue;
-    const t = Math.min(1, (now - v.popT) / 420);
+    const t = Math.min(1, (now - v.popT) / POP_MS);
     const jump = Math.sin(Math.min(1, t / 0.6) * Math.PI) * slotSize * 0.45;
     const k = t < 0.45 ? 1 + t * 0.6 : Math.max(0, 1.27 * (1 - (t - 0.45) / 0.55));
     drawCar(ctx, cars[id].color, Math.PI / 2, v.x, v.y - jump, slotSize, { sx: k, sy: k });
