@@ -1,13 +1,15 @@
 {
-  "name": "Thử thách",
-  "hint": "Nhiều màu, nhiều hộp ?. Tính trước cả bộ ba rồi hãy chạm.",
-  "slots": 7,
+  "name": "Lâu đài",
+  "hint": "Hai tháp canh đầy hộp ?. Giữ chỗ trống trong bãi chờ trước khi mở tháp.",
+  "slots": 8,
   "map": [
-    "#yookbko#",
-    "#gKY#PBg#",
-    "#G#R.T#B#",
-    "#PT...RR#",
-    "##Y#T#P##",
-    "........."
+    "ptb     kpt",
+    "rPb#####bGt",
+    "gTR.R.Y.KOg",
+    "#O#O#T#K#T#",
+    "#Y.......Y#",
+    "#....#....#",
+    "####...####",
+    "    ...    "
   ]
 }

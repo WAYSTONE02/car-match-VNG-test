@@ -24,15 +24,15 @@ Chưa làm / khác game gốc: chưa có các nút trợ giúp (xáo, nam châm,
 
 ## 3. Màn 5 khó hơn màn 1 ở chỗ nào?
 
-| Màn | Bãi | Xe / màu | Hộp ? | Ô chờ | Thắng khi chạm bừa | Trạng thái thua |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 Làm quen | 7×3 | 6 / 2 | 0 | 7 | 100% | 0 |
-| 2 Tường chắn | 7×5 | 9 / 3 | 0 | 7 | 100% | 0 |
-| 3 Bãi chờ chật | 7×5 | 12 / 4 | 0 | 6 | 56.7% | 170 |
-| 4 Hộp bí ẩn | 7×5 | 15 / 5 | 7 | 6 | 19.9% | 1 989 |
-| 5 Thử thách | 9×6 | 24 / 8 | 9 | 7 | 3.3% | 122 100 |
+| Màn | Điểm nhấn | Xe / màu | Hộp ? | Ô chờ | Thắng khi chạm bừa |
+| --- | --- | --- | --- | --- | --- |
+| 1 Làm quen | Dạy chạm và gom 3 | 6 / 2 | 0 | 7 | 100% |
+| 2 Ngôi nhà | Mọi xe phải qua một cửa duy nhất | 15 / 5 | 0 | 7 | 69.3% |
+| 3 Ngã tư | 4 hàng xe dồn về một ngã tư, chọn thứ tự | 15 / 5 | 0 | 6 | 36.3% |
+| 4 Hộp bí ẩn | Dạy hộp ?, bãi chờ chỉ 5 ô | 9 / 3 | 3 | 5 | 70.6% |
+| 5 Lâu đài | Hai tháp canh đầy hộp ? | 27 / 8 | 12 | 8 | 2.3% |
 
-Mọi lời giải dài đúng bằng số xe (mỗi chạm đưa một xe ra), nên "số bước tối thiểu" không phân biệt được độ khó. Solver đo tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được: càng thấp càng phải tính trước. Các núm độ khó: tường tạo làn sâu (xe trong cùng phải chờ), bớt ô chờ, thêm màu, và hộp ? khiến người chơi không biết trước màu sắp lộ. Khuôn tường do mình vẽ (`tools/templates/`), `npm run generate` tô màu và chỉ giữ cách tô có tỉ lệ thắng nằm trong khoảng mong muốn.
+Mọi lời giải dài đúng bằng số xe (mỗi chạm đưa một xe ra), nên "số bước tối thiểu" không phân biệt được độ khó. Solver đo tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được: càng thấp càng phải tính trước. Các núm độ khó: tường tạo hàng xe sâu và chỗ thắt (cửa, ngã tư), thêm màu, bớt ô chờ, và hộp ? giấu thông tin. Độ khó đi theo kiểu răng cưa: màn 4 dạy cơ chế mới nên cố ý dễ hơn màn 3, rồi màn 5 dồn tất cả lại. Thước đo này có điểm mù: người chơi bừa không bị ảnh hưởng bởi hộp ?, nên độ khó thật của màn 4 và 5 với người có suy nghĩ cao hơn con số trong bảng. Khuôn tường do mình vẽ (`tools/templates/`), `npm run generate` tô màu và chỉ giữ cách tô có tỉ lệ thắng nằm trong khoảng mong muốn. Màn 5 cần 8 ô chờ: với 7 ô, trình tô màu không tìm được cách nào vừa giải được vừa đủ khó.
 
 ## 4. Thêm 1 tuần thì làm gì trước?
 

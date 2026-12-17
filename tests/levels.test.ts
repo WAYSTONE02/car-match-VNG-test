@@ -19,8 +19,9 @@ describe('levels/', () => {
     });
   }
 
-  it('độ khó (tỉ lệ thắng khi chơi bừa) không tăng ngược giữa các màn', () => {
-    const rates = files.slice(0, 5).map((f) => analyze(loadLevel(JSON.parse(readFileSync(`levels/${f}`, 'utf8')))).randomWinRate);
-    for (let i = 1; i < rates.length; i++) expect(rates[i]).toBeLessThanOrEqual(rates[i - 1]);
+  it('màn 1 dễ nhất, màn 5 khó nhất (ở giữa cho phép lên xuống: màn dạy cơ chế mới được dễ hơn)', () => {
+    const rates = files.slice(0, 5).map((f) => analyze(loadLevel(JSON.parse(readFileSync(`levels/${f}`, 'utf8'))), 1000).randomWinRate);
+    expect(Math.max(...rates)).toBe(rates[0]);
+    expect(Math.min(...rates)).toBe(rates[4]);
   });
 });

@@ -1,2 +1,2 @@
-{ "name": "Tường chắn", "hint": "Xe tự tìm đường vòng qua tường. Xe nào bị chắn kín thì chỉ rung thôi.",
-  "map": ["#CC#CC#", "#C#.#C#", "#C...C#", "##.C.##", "......."] }
+{ "name": "Ngôi nhà", "hint": "Cả nhà chỉ có một cửa. Xe trong nhà phải xếp hàng đi qua cửa, mái nhà ra sau cùng.",
+  "map": ["    C    ", "   CCC   ", "  CCCCC  ", " #C#C#C# ", " #C.C.C# ", " #.....# ", " ###.### ", "   ...   "] }

@@ -1,12 +1,15 @@
 {
-  "name": "Tường chắn",
-  "hint": "Xe tự tìm đường vòng qua tường. Xe nào bị chắn kín thì chỉ rung thôi.",
+  "name": "Ngôi nhà",
+  "hint": "Cả nhà chỉ có một cửa. Xe trong nhà phải xếp hàng đi qua cửa, mái nhà ra sau cùng.",
   "slots": 7,
   "map": [
-    "#GR#GR#",
-    "#B#.#G#",
-    "#B...R#",
-    "##.B.##",
-    "......."
+    "    G    ",
+    "   BBR   ",
+    "  BGGRR  ",
+    " #Y#P#Y# ",
+    " #Y.P.P# ",
+    " #.....# ",
+    " ###.### ",
+    "   ...   "
   ]
 }

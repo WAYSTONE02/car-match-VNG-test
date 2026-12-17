@@ -1,12 +1,16 @@
 {
-  "name": "Bãi chờ chật",
-  "hint": "Bãi chờ chỉ có 6 ô. Rút bừa nhiều màu là đầy và thua.",
+  "name": "Ngã tư",
+  "hint": "Bốn nhánh đường, mỗi nhánh một hàng xe. Nhìn trước màu ở cả bốn nhánh rồi mới chọn.",
   "slots": 6,
   "map": [
-    "#YGYGG#",
-    "#R#B#Y#",
-    "#R.B.R#",
-    "##...##",
-    "...B..."
+    "   #B#   ",
+    "   #Y#   ",
+    "   #B#   ",
+    "####R####",
+    "GBYR.PPGG",
+    "####Y####",
+    "   #P#   ",
+    "   #R#   ",
+    "   #.#   "
   ]
 }
