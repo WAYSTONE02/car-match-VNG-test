@@ -1,15 +1,11 @@
 {
-  "name": "Ngôi nhà",
-  "hint": "Cả nhà chỉ có một cửa. Xe trong nhà phải xếp hàng đi qua cửa, mái nhà ra sau cùng.",
-  "slots": 7,
+  "name": "Hộp bí ẩn",
+  "hint": "Hộp ? là xe giấu màu. Dọn xe phía dưới để hộp lộ màu.",
+  "slots": 5,
   "map": [
-    "    G    ",
-    "   BBR   ",
-    "  BGGRR  ",
-    " #Y#P#Y# ",
-    " #Y.P.P# ",
-    " #.....# ",
-    " ###.### ",
-    "   ...   "
+    "#r#r#r#",
+    "#B#G#B#",
+    "#B#G#G#",
+    "......."
   ]
 }

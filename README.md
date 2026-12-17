@@ -1,8 +1,8 @@
-# Car Match – Builder (LA-317029)
+# Bãi Xe Vui – Builder (LA-317029)
 
-Dựng lại cơ chế chính của *Car Match – Traffic Puzzle* bằng TypeScript + Canvas 2D, phong cách hoạt hình, 5 màn khó dần, có solver kiểm tra màn.
+Làm lại cơ chế chính của *Car Match – Traffic Puzzle* (Grand Games) dưới tên riêng *Bãi Xe Vui*, bằng TypeScript + Canvas 2D, phong cách hoạt hình, 5 màn khó dần, có solver kiểm tra màn.
 
-**Chơi:** https://waystone02.github.io/car-match-VNG-test/ · **Mã nguồn:** https://github.com/WAYSTONE02/car-match-VNG-test · **Nhật ký AI:** [AI_LOG.md](AI_LOG.md)
+**Chơi:** https://waystone02.github.io/car-match-VNG-test/ · **Mã nguồn:** https://github.com/WAYSTONE02/car-match-VNG-test · **Nhật ký AI:** `<link bảng tính nhật ký AI, điền khi nộp>`
 
 **Luật:** mỗi xe chiếm 1 ô, bãi có tường, lối ra ở cạnh dưới. Chạm xe: nếu có đường qua các ô trống tới lối ra thì xe tự chạy ra rồi vào bãi chờ; đủ 3 xe cùng màu thì biến mất. Hộp **?** là xe giấu màu, lộ màu khi có đường ra. Thắng khi dọn sạch bãi; thua khi bãi chờ đầy. Có menu chính, chọn màn kèm sao, cách chơi, cài đặt (âm thanh, rung), tạm dừng, Chơi lại, Hoàn tác (phím Z, R, Esc, ←/→).
 
@@ -26,13 +26,13 @@ Chưa làm / khác game gốc: chưa có các nút trợ giúp (xáo, nam châm,
 
 | Màn | Điểm nhấn | Xe / màu | Hộp ? | Ô chờ | Thắng khi chạm bừa |
 | --- | --- | --- | --- | --- | --- |
-| 1 Làm quen | Dạy chạm và gom 3 | 6 / 2 | 0 | 7 | 100% |
-| 2 Ngôi nhà | Mọi xe phải qua một cửa duy nhất | 15 / 5 | 0 | 7 | 69.3% |
-| 3 Ngã tư | 4 hàng xe dồn về một ngã tư, chọn thứ tự | 15 / 5 | 0 | 6 | 36.3% |
-| 4 Hộp bí ẩn | Dạy hộp ?, bãi chờ chỉ 5 ô | 9 / 3 | 3 | 5 | 70.6% |
-| 5 Lâu đài | Hai tháp canh đầy hộp ? | 27 / 8 | 12 | 8 | 2.3% |
+| 1 Làm quen | Dạy chạm và gom 3, có mũi tên chỉ xe đầu tiên | 6 / 2 | 0 | 7 | 100% |
+| 2 Hộp bí ẩn | Dạy hộp ?, bãi chờ chỉ 5 ô | 9 / 3 | 3 | 5 | 70.6% |
+| 3 Ngôi nhà | Mọi xe phải qua một cửa duy nhất | 15 / 5 | 0 | 7 | 69.3% |
+| 4 Ngã tư | 4 hàng xe dồn về một ngã tư, chọn thứ tự | 15 / 5 | 0 | 6 | 36.3% |
+| 5 Lâu đài | Hai tháp canh đầy hộp ?, 7 màu | 21 / 7 | 8 | 7 | 3.4% |
 
-Mọi lời giải dài đúng bằng số xe (mỗi chạm đưa một xe ra), nên "số bước tối thiểu" không phân biệt được độ khó. Solver đo tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được: càng thấp càng phải tính trước. Các núm độ khó: tường tạo hàng xe sâu và chỗ thắt (cửa, ngã tư), thêm màu, bớt ô chờ, và hộp ? giấu thông tin. Độ khó đi theo kiểu răng cưa: màn 4 dạy cơ chế mới nên cố ý dễ hơn màn 3, rồi màn 5 dồn tất cả lại. Thước đo này có điểm mù: người chơi bừa không bị ảnh hưởng bởi hộp ?, nên độ khó thật của màn 4 và 5 với người có suy nghĩ cao hơn con số trong bảng. Khuôn tường do mình vẽ (`tools/templates/`), `npm run generate` tô màu và chỉ giữ cách tô có tỉ lệ thắng nằm trong khoảng mong muốn. Màn 5 cần 8 ô chờ: với 7 ô, trình tô màu không tìm được cách nào vừa giải được vừa đủ khó.
+Mọi lời giải dài đúng bằng số xe (mỗi chạm đưa một xe ra), nên "số bước tối thiểu" không phân biệt được độ khó. Solver đo tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được: càng thấp càng phải tính trước. Các núm độ khó: tường tạo hàng xe sâu và chỗ thắt (cửa, ngã tư), thêm màu, bớt ô chờ, và hộp ? giấu thông tin. Mỗi màn thêm đúng một ý mới; hộp ? được dạy ở màn 2 rồi mới dồn vào màn 5. Test tự kiểm tra tỉ lệ thắng giảm dần qua 5 màn. Thước đo có điểm mù: người chơi bừa không bị ảnh hưởng bởi hộp ?, nên với người có suy nghĩ, màn 2 và 5 khó hơn con số trong bảng. Khuôn tường do AI đề xuất và mình duyệt (`tools/templates/`); `npm run generate` tô màu và chỉ giữ cách tô có tỉ lệ thắng nằm trong khoảng mong muốn.
 
 ## 4. Thêm 1 tuần thì làm gì trước?
 

@@ -1,16 +1,15 @@
 {
-  "name": "Ngã tư",
-  "hint": "Bốn nhánh đường, mỗi nhánh một hàng xe. Nhìn trước màu ở cả bốn nhánh rồi mới chọn.",
-  "slots": 6,
+  "name": "Ngôi nhà",
+  "hint": "Cả nhà chỉ có một cửa. Xe trong nhà phải xếp hàng đi qua cửa, mái nhà ra sau cùng.",
+  "slots": 7,
   "map": [
-    "   #B#   ",
-    "   #Y#   ",
-    "   #B#   ",
-    "####R####",
-    "GBYR.PPGG",
-    "####Y####",
-    "   #P#   ",
-    "   #R#   ",
-    "   #.#   "
+    "    G    ",
+    "   BBR   ",
+    "  BGGRR  ",
+    " #Y#P#Y# ",
+    " #Y.P.P# ",
+    " #.....# ",
+    " ###.### ",
+    "   ...   "
   ]
 }

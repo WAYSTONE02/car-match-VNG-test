@@ -3,7 +3,7 @@ import '@fontsource/baloo-2/600.css';
 import '@fontsource/baloo-2/700.css';
 import '@fontsource/baloo-2/800.css';
 import './style.css';
-import { applyTap, loadLevel, newGame, revealedSet } from './core/rules.ts';
+import { applyTap, loadLevel, movableCars, newGame, revealedSet } from './core/rules.ts';
 import type { Level, LevelData, State } from './core/types.ts';
 import { buzz, sfx } from './ui/audio.ts';
 import { burstStars, chips, clearParticles, confetti, drawBoard, drawCar, drawCrate, drawParticles, puff, rrect } from './ui/draw.ts';
@@ -151,7 +151,8 @@ function layout() {
   slotSize = Math.min(58, (Math.min(W, 520) - pad * 2 - 24 - SLOT_GAP * (slots - 1)) / slots);
   const trayH = slotSize + 46;
   // Theo chiều dọc: viền cỏ 0.3 ô + bãi h ô + khe 0.2 ô + dải đường 0.85 ô + 14 + khay.
-  cell = Math.floor(Math.min((Math.min(W, 560) - pad * 2) / (w + 0.6), (H - pad * 2 - 14 - trayH) / (h + 1.35), 72));
+  // Chiều ngang chỉ chừa 8px mỗi bên để ô xe trên điện thoại to nhất có thể.
+  cell = Math.floor(Math.min((Math.min(W, 560) - 16) / (w + 0.6), (H - pad * 2 - 14 - trayH) / (h + 1.35), 72));
   const total = cell * (h + 1.35) + 14 + trayH;
   ox = Math.round((W - cell * w) / 2);
   oy = Math.round(Math.max(pad, (H - total) / 2) + cell * 0.3);
@@ -310,6 +311,9 @@ function render(now: number) {
     drawCar(ctx, c.color, Math.PI / 2 + wob, p.x, p.y, cell, { sx: pop, sy: pop, warn: st < 1 ? 1 - st : 0 });
   }
 
+  // Màn 1: chỉ tay vào một xe ra được cho tới lần chạm đầu tiên.
+  if (levelIndex === 0 && s.moves === 0 && s.status === 'playing') drawTutorial(now, s);
+
   // Khay bãi chờ
   const trayX = barX - 12, trayW = slots * slotSize + (slots - 1) * SLOT_GAP + 24;
   ctx.fillStyle = '#e0a92e';
@@ -359,6 +363,47 @@ function render(now: number) {
     const size = v.leg === 'down' ? cell + (slotSize - cell) * Math.min(1, Math.max(0, (v.y - trayY + 20) / 40)) : cell;
     drawCar(ctx, cars[id].color, v.angle, v.x, v.y, size, { sx: k, sy: k });
   }
+}
+
+/** Vòng sáng quanh xe và mũi tên nhấp nhô chỉ vào xe, kèm chữ "Chạm vào xe!". */
+function drawTutorial(now: number, s: State) {
+  const id = movableCars(s)[Math.floor(movableCars(s).length / 2)];
+  if (id === undefined) return;
+  const c = s.level.cars[id];
+  const p = cellCenter(c.x, c.y);
+  const k = (now % 1000) / 1000;
+  ctx.save();
+  ctx.strokeStyle = `rgba(255,255,255,${1 - k})`;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, cell * (0.45 + 0.35 * k), 0, Math.PI * 2);
+  ctx.stroke();
+  // Mũi tên từ phía lối ra chỉ lên xe
+  const bob = Math.sin(now / 160) * cell * 0.08;
+  const ay = p.y + cell * 0.62 + bob, size = cell * 0.32;
+  ctx.fillStyle = '#ffd23f';
+  ctx.strokeStyle = '#263357';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(p.x, ay);
+  ctx.lineTo(p.x - size, ay + size);
+  ctx.lineTo(p.x - size * 0.4, ay + size);
+  ctx.lineTo(p.x - size * 0.4, ay + size * 1.9);
+  ctx.lineTo(p.x + size * 0.4, ay + size * 1.9);
+  ctx.lineTo(p.x + size * 0.4, ay + size);
+  ctx.lineTo(p.x + size, ay + size);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = `800 ${Math.round(Math.max(15, cell * 0.3))}px "Baloo 2", system-ui, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#263357';
+  ctx.fillStyle = '#ffffff';
+  const tx = p.x + size * 1.3, ty = ay + size * 1.5;
+  ctx.strokeText('Chạm vào xe!', tx, ty);
+  ctx.fillText('Chạm vào xe!', tx, ty);
+  ctx.restore();
 }
 
 // ---------- Nhập liệu ----------

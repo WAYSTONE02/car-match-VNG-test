@@ -1,2 +1,2 @@
-{ "name": "Ngôi nhà", "hint": "Cả nhà chỉ có một cửa. Xe trong nhà phải xếp hàng đi qua cửa, mái nhà ra sau cùng.",
-  "map": ["    C    ", "   CCC   ", "  CCCCC  ", " #C#C#C# ", " #C.C.C# ", " #.....# ", " ###.### ", "   ...   "] }
+{ "name": "Hộp bí ẩn", "hint": "Hộp ? là xe giấu màu. Dọn xe phía dưới để hộp lộ màu.",
+  "map": ["#H#H#H#", "#C#C#C#", "#C#C#C#", "......."] }

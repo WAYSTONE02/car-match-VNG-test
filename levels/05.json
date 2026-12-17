@@ -1,15 +1,15 @@
 {
   "name": "Lâu đài",
   "hint": "Hai tháp canh đầy hộp ?. Giữ chỗ trống trong bãi chờ trước khi mở tháp.",
-  "slots": 8,
+  "slots": 7,
   "map": [
-    "ptb     kpt",
-    "rPb#####bGt",
-    "gTR.R.Y.KOg",
-    "#O#O#T#K#T#",
-    "#Y.......Y#",
-    "#....#....#",
-    "####...####",
-    "    ...    "
+    "pp     ko",
+    "yO#####Bk",
+    "yRO.K.GRb",
+    "#P#Y#G#R#",
+    "#B.....G#",
+    "#...#...#",
+    "###...###",
+    "   ...   "
   ]
 }
