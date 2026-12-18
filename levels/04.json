@@ -1,16 +1,17 @@
 {
   "name": "Ngã tư",
-  "hint": "Bốn nhánh đường, mỗi nhánh một hàng xe. Nhìn trước màu ở cả bốn nhánh rồi mới chọn.",
-  "slots": 6,
+  "hint": "Bốn nhánh đường hai làn dồn về một ngã tư. Nhìn trước màu ở cả bốn nhánh rồi mới chọn.",
+  "slots": 7,
   "map": [
-    "   #B#   ",
-    "   #Y#   ",
-    "   #B#   ",
-    "####R####",
-    "GBYR.PPGG",
-    "####Y####",
-    "   #P#   ",
-    "   #R#   ",
-    "   #.#   "
+    "   #BY#   ",
+    "   #GY#   ",
+    "   #YB#   ",
+    "####YG####",
+    "BRYB..RBGY",
+    "YYBR..GGYR",
+    "####BB####",
+    "   #RR#   ",
+    "   #BG#   ",
+    "   #..#   "
   ]
 }

@@ -34,11 +34,11 @@ for (const file of files) {
     `${level.w}×${level.h}`,
     String(a.cars),
     String(level.slots),
-    a.solvable ? 'có' : 'KHÔNG',
+    a.solvable ? 'có' : a.truncated ? 'CHƯA RÕ' : 'KHÔNG',
     `${(a.randomWinRate * 100).toFixed(1)}%`,
     `${a.safeFirstMoves}/${a.firstMoves}`,
-    `${a.reachableStates}${a.truncated ? '+' : ''}`,
-    String(a.losingStates),
+    `${a.reachableStates}${a.statsComplete ? '' : '+'}`,
+    `${a.losingStates}${a.statsComplete ? '' : '+'}`,
   ]);
   if (files.length === 1 || args.length) {
     const sol = a.solution.map((id) => `#${id}(${level.cars[id].color})`).join(' → ');

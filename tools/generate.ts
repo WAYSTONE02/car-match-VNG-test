@@ -57,9 +57,9 @@ for (let t = 0; t < tries && !best; t++) {
   const data = attempt();
   const errs = validateLevel(data);
   if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-  const quick = analyze(loadLevel(data), 300, 99);
+  const quick = analyze(loadLevel(data), 300, 99, false);
   if (!quick.solvable || quick.truncated || quick.randomWinRate < minWin - 0.05 || quick.randomWinRate > maxWin + 0.05) continue;
-  const full = analyze(loadLevel(data));
+  const full = analyze(loadLevel(data), 2000, 12345, false);
   if (full.randomWinRate >= minWin && full.randomWinRate <= maxWin) best = { data, rate: full.randomWinRate };
 }
 

@@ -1,2 +1,2 @@
 { "name": "Lâu đài", "hint": "Hai tháp canh đầy hộp ?. Giữ chỗ trống trong bãi chờ trước khi mở tháp.",
-  "map": ["HH     HH", "HC#####CH", "HCC.C.CCH", "#C#C#C#C#", "#C.....C#", "#...#...#", "###...###", "   ...   "] }
+  "map": ["HHH   HHH", "HCH###HCH", "HCHC.CHCH", "CCC.C.CCC", "#C#C#C#C#", "#CCCCCCC#", "#C#C.C#C#", "#CC...CC#", "##C...C##", "###...###", "   ...   "] }

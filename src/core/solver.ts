@@ -3,31 +3,39 @@
 // Mỗi lần chạm luôn đưa đúng 1 xe ra khỏi bãi, nên mọi lời giải đều dài đúng bằng số xe.
 // "Số bước tối thiểu" vì vậy không đo được độ khó. Solver đo:
 //   - màn có giải được không, và một lời giải;
-//   - số trạng thái đi tới được và bao nhiêu trong đó đã chắc chắn thua;
-//   - tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được (người chơi không suy nghĩ).
+//   - bao nhiêu nước đầu tiên còn đường thắng;
+//   - tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được (người chơi không suy nghĩ);
+//   - số trạng thái đi tới được và số trạng thái đã chắc chắn thua (đếm tới một giới hạn).
 //
-// Trạng thái = tập xe đã rời bãi (bitmask). Nội dung bãi chờ suy ra được từ tập này
-// (mỗi màu còn lại số_xe_đã_ra mod 3 xe), nên ghi nhớ theo bitmask là chính xác.
+// Trạng thái = tập xe đã rời bãi. Nội dung bãi chờ suy ra được từ tập này
+// (mỗi màu còn lại số_xe_đã_ra mod 3 xe), nên ghi nhớ theo tập này là chính xác.
+// Khóa của tập = tổng 2^id các xe đã ra, là số nguyên chính xác tới 2^53, nên hỗ trợ tới 52 xe.
 
 import type { Level } from './types.ts';
+
+export const MAX_SOLVER_CARS = 52;
 
 export interface Analysis {
   solvable: boolean;
   /** Thứ tự id xe để thắng (rỗng nếu không giải được). */
   solution: number[];
   cars: number;
+  /** Số trạng thái đi tới được và số trạng thái chắc chắn thua; chỉ đủ khi statsComplete. */
   reachableStates: number;
   losingStates: number;
+  statsComplete: boolean;
   firstMoves: number;
   safeFirstMoves: number;
   randomWinRate: number;
+  /** true nếu việc tìm lời giải dừng vì quá nhiều trạng thái: khi đó "không giải được" chưa chắc. */
   truncated: boolean;
 }
 
-const MAX_STATES = 2_000_000;
+const MAX_SEARCH = 3_000_000;
+const STATS_CAP = 400_000;
 
-/** Bộ tính "xe nào ra được" nhanh cho một màn, dùng bitmask xe đã ra. */
-export function makeMovable(level: Level): (mask: number) => number[] {
+/** Bộ tính "xe nào ra được" cho một màn, theo mảng removed[id]. */
+export function makeMovable(level: Level): (removed: Uint8Array) => number[] {
   const { w, h, tiles, cars } = level;
   const carAt = new Int16Array(w * h).fill(-1);
   for (const c of cars) carAt[c.y * w + c.x] = c.id;
@@ -45,8 +53,8 @@ export function makeMovable(level: Level): (mask: number) => number[] {
   const seen = new Uint8Array(w * h);
   const stack: number[] = [];
 
-  return (mask: number) => {
-    const empty = (i: number) => { const c = carAt[i]; return c === -1 || (mask & (1 << c)) !== 0; };
+  return (removed: Uint8Array) => {
+    const empty = (i: number) => { const c = carAt[i]; return c === -1 || removed[c] === 1; };
     seen.fill(0);
     for (const i of bottom) if (empty(i)) { seen[i] = 1; stack.push(i); }
     while (stack.length) {
@@ -55,7 +63,7 @@ export function makeMovable(level: Level): (mask: number) => number[] {
     }
     const out: number[] = [];
     for (const c of cars) {
-      if (mask & (1 << c.id)) continue;
+      if (removed[c.id]) continue;
       const i = c.y * w + c.x;
       if (c.y === h - 1 || nbrs[i].some((j) => seen[j])) out.push(c.id);
     }
@@ -63,57 +71,90 @@ export function makeMovable(level: Level): (mask: number) => number[] {
   };
 }
 
-export function analyze(level: Level, randomRuns = 2000, seed = 12345): Analysis {
+export function analyze(level: Level, randomRuns = 2000, seed = 12345, withStats = true): Analysis {
   const n = level.cars.length;
-  if (n > 30) throw new Error(`Solver hỗ trợ tối đa 30 xe (màn có ${n})`);
+  if (n > MAX_SOLVER_CARS) throw new Error(`Solver hỗ trợ tối đa ${MAX_SOLVER_CARS} xe (màn có ${n})`);
   const movable = makeMovable(level);
   const colorNames = [...new Set(level.cars.map((c) => c.color))];
   const colorOf = level.cars.map((c) => colorNames.indexOf(c.color));
-  const full = n === 30 ? 0x3fffffff : (1 << n) - 1;
+  const pow = Array.from({ length: n }, (_, i) => 2 ** i);
   const slots = level.slots;
+
+  // ---- Tìm lời giải: DFS, ghi nhớ các trạng thái chắc chắn thua, thử nước "có lợi" trước ----
+  const removed = new Uint8Array(n);
   const counts = new Array(colorNames.length).fill(0);
+  const dead = new Set<number>();
+  const path: number[] = [];
   let truncated = false;
 
-  // Duyệt toàn bộ trạng thái đi tới được; seen[mask] = còn đường thắng hay không.
-  const seen = new Map<number, boolean>();
-  let fullLosses = 0;
-  const explore = (mask: number, barSize: number): boolean => {
-    if (mask === full) { seen.set(mask, true); return true; }
-    const known = seen.get(mask);
-    if (known !== undefined) return known;
-    if (seen.size >= MAX_STATES) { truncated = true; return false; }
-    let ok = false;
-    for (const i of movable(mask)) {
+  // Ưu tiên xe hoàn thành bộ ba, rồi xe cùng màu với xe đang chờ, rồi xe khác.
+  const order = (ids: number[]) => ids
+    .map((i) => ({ i, r: counts[colorOf[i]] % 3 === 2 ? 0 : counts[colorOf[i]] % 3 === 1 ? 1 : 2 }))
+    .sort((a, b) => a.r - b.r)
+    .map((o) => o.i);
+
+  const dfs = (key: number, left: number, bar: number): boolean => {
+    if (left === 0) return true;
+    if (dead.has(key)) return false;
+    if (dead.size >= MAX_SEARCH) { truncated = true; return false; }
+    for (const i of order(movable(removed))) {
       const c = colorOf[i];
       counts[c]++;
-      const nextBar = barSize + (counts[c] % 3 === 0 ? -2 : 1);
-      if (nextBar < slots) { if (explore(mask | (1 << i), nextBar)) ok = true; }
-      else fullLosses++;
+      const nb = bar + (counts[c] % 3 === 0 ? -2 : 1);
+      if (nb < slots) {
+        removed[i] = 1;
+        path.push(i);
+        if (dfs(key + pow[i], left - 1, nb)) return true;
+        path.pop();
+        removed[i] = 0;
+      }
       counts[c]--;
     }
-    seen.set(mask, ok);
-    return ok;
+    dead.add(key);
+    return false;
   };
-  const solvable = explore(0, 0);
+  const solvable = dfs(0, n, 0);
+  const solution = solvable ? path.slice() : [];
 
-  const solution: number[] = [];
-  if (solvable) {
-    let mask = 0, bar = 0;
-    const cnt = new Array(colorNames.length).fill(0);
-    while (mask !== full) {
-      for (const i of movable(mask)) {
-        const nb = bar + ((cnt[colorOf[i]] + 1) % 3 === 0 ? -2 : 1);
-        const nm = mask | (1 << i);
-        if (nb < slots && seen.get(nm) === true) { cnt[colorOf[i]]++; mask = nm; bar = nb; solution.push(i); break; }
-      }
-    }
+  // ---- Nước đầu an toàn: từ mỗi nước đầu tiên, còn đường thắng không ----
+  const first = (() => { removed.fill(0); return movable(removed); })();
+  let safeFirstMoves = 0;
+  for (const i of first) {
+    removed.fill(0); counts.fill(0); path.length = 0;
+    removed[i] = 1; counts[colorOf[i]] = 1;
+    if (dfs(pow[i], n - 1, 1)) safeFirstMoves++;
   }
 
-  let losingStates = 0;
+  // ---- Thống kê trạng thái (đếm tới giới hạn) ----
+  removed.fill(0); counts.fill(0);
+  const seen = new Map<number, boolean>();
+  let fullLosses = 0;
+  let statsComplete = true;
+  const explore = (key: number, left: number, bar: number): boolean => {
+    if (left === 0) { seen.set(key, true); return true; }
+    const known = seen.get(key);
+    if (known !== undefined) return known;
+    if (seen.size >= STATS_CAP) { statsComplete = false; return false; }
+    let ok = false;
+    for (const i of movable(removed)) {
+      const c = colorOf[i];
+      counts[c]++;
+      const nb = bar + (counts[c] % 3 === 0 ? -2 : 1);
+      if (nb < slots) {
+        removed[i] = 1;
+        if (explore(key + pow[i], left - 1, nb)) ok = true;
+        removed[i] = 0;
+      } else fullLosses++;
+      counts[c]--;
+    }
+    seen.set(key, ok);
+    return ok;
+  };
+  if (withStats) explore(0, n, 0); else statsComplete = false;
+  let losingStates = fullLosses;
   for (const v of seen.values()) if (!v) losingStates++;
-  const first = movable(0);
-  const safeFirstMoves = first.filter((i) => seen.get(1 << i) === true).length;
 
+  // ---- Chơi bừa với bộ sinh số cố định để kết quả lặp lại được ----
   let s = seed >>> 0;
   const rand = () => {
     s = (s + 0x6d2b79f5) >>> 0;
@@ -124,23 +165,25 @@ export function analyze(level: Level, randomRuns = 2000, seed = 12345): Analysis
   };
   let wins = 0;
   for (let run = 0; run < randomRuns; run++) {
-    let mask = 0, bar = 0;
+    removed.fill(0);
     const cnt = new Array(colorNames.length).fill(0);
+    let left = n, bar = 0;
     for (;;) {
-      if (mask === full) { wins++; break; }
-      const opts = movable(mask);
+      if (left === 0) { wins++; break; }
+      const opts = movable(removed);
       if (opts.length === 0) break;
       const i = opts[Math.floor(rand() * opts.length)];
       cnt[colorOf[i]]++;
       bar += cnt[colorOf[i]] % 3 === 0 ? -2 : 1;
-      mask |= 1 << i;
+      removed[i] = 1;
+      left--;
       if (bar >= slots) break;
     }
   }
 
   return {
     solvable, solution, cars: n,
-    reachableStates: seen.size, losingStates: losingStates + fullLosses,
+    reachableStates: seen.size, losingStates, statsComplete,
     firstMoves: first.length, safeFirstMoves,
     randomWinRate: randomRuns ? wins / randomRuns : 0, truncated,
   };

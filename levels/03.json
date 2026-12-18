@@ -4,10 +4,12 @@
   "slots": 7,
   "map": [
     "    G    ",
-    "   BBR   ",
-    "  BGGRR  ",
-    " #Y#P#Y# ",
-    " #Y.P.P# ",
+    "   YGR   ",
+    "  YRGGG  ",
+    " BBGRBRY ",
+    " #G#R#R# ",
+    " #YYGGR# ",
+    " #Y.R.R# ",
     " #.....# ",
     " ###.### ",
     "   ...   "

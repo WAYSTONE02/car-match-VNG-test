@@ -1,2 +1,2 @@
 { "name": "Ngôi nhà", "hint": "Cả nhà chỉ có một cửa. Xe trong nhà phải xếp hàng đi qua cửa, mái nhà ra sau cùng.",
-  "map": ["    C    ", "   CCC   ", "  CCCCC  ", " #C#C#C# ", " #C.C.C# ", " #.....# ", " ###.### ", "   ...   "] }
+  "map": ["    C    ", "   CCC   ", "  CCCCC  ", " CCCCCCC ", " #C#C#C# ", " #CCCCC# ", " #C.C.C# ", " #.....# ", " ###.### ", "   ...   "] }

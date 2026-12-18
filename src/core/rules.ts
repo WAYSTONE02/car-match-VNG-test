@@ -39,7 +39,7 @@ export function validateLevel(data: unknown): string[] {
     cars++;
   }));
   if (cars === 0) errors.push('Màn không có xe nào');
-  if (cars > 30) errors.push(`Màn có ${cars} xe, tối đa 30`);
+  if (cars > 52) errors.push(`Màn có ${cars} xe, tối đa 52`);
   for (const [color, n] of counts) if (n % 3 !== 0) errors.push(`Màu ${color} có ${n} xe, phải là bội số của 3`);
   if (![...d.map[h - 1]].some((ch) => ch !== '#' && ch !== ' ')) errors.push('Hàng cuối phải có ít nhất một ô đi được (lối ra ở cạnh dưới)');
   if (errors.length) return errors;

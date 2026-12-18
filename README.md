@@ -28,11 +28,11 @@ Chưa làm / khác game gốc: chưa có các nút trợ giúp (xáo, nam châm,
 | --- | --- | --- | --- | --- | --- |
 | 1 Làm quen | Dạy chạm và gom 3, có mũi tên chỉ xe đầu tiên | 6 / 2 | 0 | 7 | 100% |
 | 2 Hộp bí ẩn | Dạy hộp ?, bãi chờ chỉ 5 ô | 9 / 3 | 3 | 5 | 70.6% |
-| 3 Ngôi nhà | Mọi xe phải qua một cửa duy nhất | 15 / 5 | 0 | 7 | 69.3% |
-| 4 Ngã tư | 4 hàng xe dồn về một ngã tư, chọn thứ tự | 15 / 5 | 0 | 6 | 36.3% |
-| 5 Lâu đài | Hai tháp canh đầy hộp ?, 7 màu | 21 / 7 | 8 | 7 | 3.4% |
+| 3 Ngôi nhà | Mọi xe phải qua một cửa duy nhất | 27 / 4 | 0 | 7 | 52.3% |
+| 4 Ngã tư | 4 nhánh hai làn dồn về một ngã tư | 30 / 4 | 0 | 7 | 29.9% |
+| 5 Lâu đài | Hai tháp canh đầy hộp ?, mỗi màu 6–15 xe | 48 / 5 | 14 | 7 | 3.0% |
 
-Mọi lời giải dài đúng bằng số xe (mỗi chạm đưa một xe ra), nên "số bước tối thiểu" không phân biệt được độ khó. Solver đo tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được: càng thấp càng phải tính trước. Các núm độ khó: tường tạo hàng xe sâu và chỗ thắt (cửa, ngã tư), thêm màu, bớt ô chờ, và hộp ? giấu thông tin. Mỗi màn thêm đúng một ý mới; hộp ? được dạy ở màn 2 rồi mới dồn vào màn 5. Test tự kiểm tra tỉ lệ thắng giảm dần qua 5 màn. Thước đo có điểm mù: người chơi bừa không bị ảnh hưởng bởi hộp ?, nên với người có suy nghĩ, màn 2 và 5 khó hơn con số trong bảng. Khuôn tường do AI đề xuất và mình duyệt (`tools/templates/`); `npm run generate` tô màu và chỉ giữ cách tô có tỉ lệ thắng nằm trong khoảng mong muốn.
+Mọi lời giải dài đúng bằng số xe (mỗi chạm đưa một xe ra), nên "số bước tối thiểu" không phân biệt được độ khó. Solver đo tỉ lệ thắng khi chạm ngẫu nhiên vào xe ra được: càng thấp càng phải tính trước. Các núm độ khó: tường tạo hàng xe sâu và chỗ thắt (cửa, ngã tư), thêm xe (6 → 48; một màu có thể có 6, 9, 15 xe như game gốc), thêm màu, bớt ô chờ, và hộp ? giấu thông tin. Mỗi màn thêm đúng một ý mới; hộp ? được dạy ở màn 2 rồi mới dồn vào màn 5. Test tự kiểm tra tỉ lệ thắng giảm dần qua 5 màn. Thước đo có điểm mù: người chơi bừa không bị ảnh hưởng bởi hộp ?, nên với người có suy nghĩ, màn 2 và 5 khó hơn con số trong bảng. Khuôn tường do AI đề xuất và mình duyệt (`tools/templates/`); `npm run generate` tô màu và chỉ giữ cách tô có tỉ lệ thắng nằm trong khoảng mong muốn.
 
 ## 4. Thêm 1 tuần thì làm gì trước?
 

@@ -3,12 +3,15 @@
   "hint": "Hai tháp canh đầy hộp ?. Giữ chỗ trống trong bãi chờ trước khi mở tháp.",
   "slots": 7,
   "map": [
-    "pp     ko",
-    "yO#####Bk",
-    "yRO.K.GRb",
-    "#P#Y#G#R#",
-    "#B.....G#",
-    "#...#...#",
+    "rgg   grg",
+    "gYp###yGb",
+    "pRpB.RbYr",
+    "PPY.B.RRP",
+    "#R#Y#B#Y#",
+    "#BGRGGBB#",
+    "#R#G.R#R#",
+    "#RR...GB#",
+    "##R...G##",
     "###...###",
     "   ...   "
   ]
